@@ -10,7 +10,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
-from core.config import TABLEAUX
+from core.config import TABLEAUX, APP_VERSION
 from datetime import datetime
 from userinterface.screens import MOIS_FR
 
@@ -51,6 +51,7 @@ async def home(request: Request):
             "NOM_TOURNOI": NOM_TOURNOI,
             "FROM_EMAIL": FROM_EMAIL,
             "ORIGINE_EMAIL": ORIGINE_EMAIL,
+            "APP_VERSION": APP_VERSION,
             "HELLOASSO_CARTE": HELLOASSO_CARTE
         },
     )

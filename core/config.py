@@ -13,6 +13,7 @@ import os
 from dotenv import load_dotenv
 load_dotenv()    # si existe .env et pas de variable globale alors .env
 
+APP_VERSION: str = "Tournoi : V.6.5 Xdc TT Thuirinois"
 FFTT_API = os.getenv("FFTT_API", "true").lower() == "true"
 ENV = os.getenv("ENV", "prod").lower() == "prod"
 ENVCODE = os.getenv("ENVCODE", "dev").lower() == "dev"

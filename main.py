@@ -10,7 +10,7 @@ from fastapi.templating import Jinja2Templates
 from contextlib import asynccontextmanager
 from services.db import init_db_pool, init_db, init_archive_trigger, reaffectation_all
 from fastapi.staticfiles import StaticFiles
-from core.config import FFTT_API, ENV, HELLOASSO_CARTE, ENVCODE
+from core.config import FFTT_API, ENV, HELLOASSO_CARTE, ENVCODE, APP_VERSION
 from services.db import wake_db
 
 import asyncio
@@ -53,7 +53,11 @@ async def lifespan(app: FastAPI):
     # arrêt propre
     print(" 🔴 Application arrêt")
 
-app = FastAPI(lifespan=lifespan)
+app = FastAPI(
+    title="Gestion Tournoi",
+    version=APP_VERSION,
+    lifespan=lifespan,
+)
 
 from api import (
     home,
@@ -73,6 +77,8 @@ app.include_router(export.router)
 app.include_router(verification.router)
 app.include_router(helloassoWebhook.router)
 app.mount("/static", StaticFiles(directory="userinterface"), name="static")
+
+templates = Jinja2Templates(directory="templates")
 
 # Reveil Railway et Neon
 @app.get("/ping")
