@@ -140,7 +140,7 @@ async function check(){
         console.log("Bouton Admin :", adminBtn);
         console.log("Largeur écran :", window.innerWidth);
 
-        // IMPORTANT : arrêter complètement la fonction
+        // IMPORTANT : arrêter complètement la fonction 
         return;
         }
 
