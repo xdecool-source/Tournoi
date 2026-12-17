@@ -79,7 +79,7 @@ async function check(){
     if(!lic) return;
 
     // cacher bouton liste inscrits et admin 
-    // mode ADMIN : licence 000000
+    // mode ADMIN : licence 000000 
     const btnListe = document.getElementById("btnListeInscrits");
     if(btnListe){
         btnListe.style.display = "block";
