@@ -79,7 +79,7 @@ async function check(){
     if(!lic) return;
 
     // cacher bouton liste inscrits et admin 
-    // mode ADMIN : licence 000
+    // mode ADMIN : licence 000000
     const btnListe = document.getElementById("btnListeInscrits");
     if(btnListe){
         btnListe.style.display = "block";
@@ -93,9 +93,9 @@ async function check(){
     const totalPrix = document.getElementById("totalPrix");
     const licence = input.value.trim();
 
-    // Licence spéciale ADMIN = 000
+    // Licence spéciale ADMIN = 000000
 
-    if(licence === "000"){
+    if(licence === "000000"){
         
         // Afficher Admin uniquement sur grand écran
         if(adminBtn){
@@ -136,8 +136,7 @@ async function check(){
         clearTimeout(checkTimer);
 
         // IMPORTANT :
-        // ne surtout pas continuer vers /licence/000
-        return;
+        // ne surtout pas continuer vers /licence/000000
     }
 
     // Licence normale
