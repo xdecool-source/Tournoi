@@ -102,6 +102,7 @@ class HelloAssoClient:
                                 },
                             )
                     response.raise_for_status()
+                    
                     data = response.json()
                     self.access_token = data["access_token"]
 
@@ -137,16 +138,18 @@ class HelloAssoClient:
                     if tentative == 2:
                         raise
                     await asyncio.sleep(2 ** tentative)
+    #1 
 
     async def create_checkout(self, montant, data):
 
         payload = {
             "totalAmount": int(montant * 100),
             "initialAmount": int(montant * 100),
-            "itemName":
+            "itemName": (
                 f"{data['nom']} {data['prenom']} "
                 f"- Licence {data['licence']} "
-                f"- {','.join(data['tableaux'])}",
+                f"- {','.join(data['tableaux'][:])}"
+            ),
             "containsDonation": False,
             "payer": {
                 "lastName": data["nom"],
@@ -154,14 +157,13 @@ class HelloAssoClient:
                 "email": data["mail"].lower(),
             },
             "metadata": {
-                "licence": data["licence"],
+                "licence": str(data["licence"]),
                 "nom": data["nom"],
                 "prenom": data["prenom"],
                 "email": data["mail"],
                 "club": data.get("club", ""),
                 "points": str(data.get("points", "")),
-                "tableaux":
-                    ",".join(data["tableaux"]),
+                "tableaux": ",".join(data["tableaux"]),
             },
             "backUrl": HELLOASSO_BACK_URL,
             "errorUrl": HELLOASSO_ERROR_URL,
@@ -169,55 +171,74 @@ class HelloAssoClient:
         }
 
         for tentative in range(3):
+
             token = await self.get_token()
+
             try:
                 async with httpx.AsyncClient(
                     timeout=TIMEOUT
                 ) as client:
+
                     response = await client.post(
                         f"{HELLOASSO_API}/v5/organizations/"
                         f"{ORGANIZATION}/checkout-intents",
-                        headers={"Authorization":
-                                f"Bearer {token}"
+                        headers={
+                            "Authorization": f"Bearer {token}"
                         },
                         json=payload,
                     )
 
-                # Token expiré / invalide
+                # Token expiré ou invalide
                 if response.status_code == 401:
-                    """
-                    print(
-                        "Token refusé par HelloAsso"
-                    )
-                    """
-                    
-                    # On force un renouvellement
-                    await self.get_token(
-                        force_refresh=True
-                    )
+                    print("HELLOASSO : TOKEN REFUSE (401)")
+
+                    # Invalider le token avant renouvellement
+                    self.access_token = None
+                    self.token_expire = 0
+
+                    # Renouvellement forcé
+                    self.refresh_token = None
+                    await self.get_token(force_refresh=True)
 
                     continue
-                response.raise_for_status()
+
+                # Affichage détaillé des erreurs
+                if response.status_code >= 400:
+                    print("\n========== ERREUR HELLOASSO ==========")
+                    print("STATUS :", response.status_code)
+                    print("REPONSE :", response.text)
+                    print("PAYLOAD ENVOYE :", payload)
+                    print("======================================\n")
+
+                    response.raise_for_status()
+
                 return response.json()
+
             except (
                 httpx.ReadTimeout,
                 httpx.ConnectTimeout,
                 httpx.ConnectError,
             ) as e:
+
                 print(
                     f"Erreur réseau "
                     f"({tentative + 1}/3) : {e}"
                 )
+
                 if tentative == 2:
                     raise
+
                 await asyncio.sleep(2 ** tentative)
+
             except httpx.HTTPStatusError as e:
+
                 print(
                     f"Erreur HelloAsso : "
                     f"{e.response.status_code}"
                 )
                 print(e.response.text)
                 raise
+
         raise RuntimeError(
             "Impossible de créer le paiement HelloAsso"
         )

@@ -38,7 +38,7 @@ async def appel_fftt(endpoint, params_metier):
 #   Mock Dev 
 #   Simule un retour xml
     if not FFTT_API:   
-        licence = str(params_metier.get("licence", "000")).strip()
+        licence = str(params_metier.get("licence", "010101")).strip()
         joueurs = {
             "111": ("Dupond", "Xavier", "Perpignan TT", 850),
             "222": ("Durand", "Paul", "Montpellier TT", 1450),
